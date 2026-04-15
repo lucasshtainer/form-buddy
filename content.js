@@ -253,6 +253,54 @@ function extractExactQuestionText(questionEl) {
   return '';
 }
 
+async function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('Failed to convert blob to data URL'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function toBase64DataUrlFromImageSrc(src) {
+  if (!src) return null;
+  if (src.startsWith('data:image/')) return src;
+
+  try {
+    const response = await fetch(src, { method: 'GET', credentials: 'omit' });
+    if (!response.ok) return null;
+    const blob = await response.blob();
+    return await blobToDataUrl(blob);
+  } catch (error) {
+    console.warn('%c[Form Buddy] Could not convert image to base64:', 'color: #FF9800; font-weight: bold;', src, error?.message || error);
+    return null;
+  }
+}
+
+async function getQuestionImageBase64List(questionEl, maxImages = 2) {
+  if (!questionEl) return [];
+
+  const imageEls = Array.from(questionEl.querySelectorAll('img'));
+  const uniqueSrcs = [];
+
+  imageEls.forEach((img) => {
+    const src = img.currentSrc || img.src || '';
+    if (!src || uniqueSrcs.includes(src)) return;
+    uniqueSrcs.push(src);
+  });
+
+  const selectedSrcs = uniqueSrcs.slice(0, maxImages);
+  const base64Images = [];
+  for (const src of selectedSrcs) {
+    const dataUrl = await toBase64DataUrlFromImageSrc(src);
+    if (dataUrl && dataUrl.startsWith('data:image/')) {
+      base64Images.push(dataUrl);
+    }
+  }
+
+  return base64Images;
+}
+
 function extractFormData() {
   if (!isLoggingEnabled) return;
 
@@ -455,6 +503,17 @@ Question Type: ${question.type}`;
   }
 
   try {
+    const questionImagesBase64 = await getQuestionImageBase64List(question.element, 2);
+    const userContent = [{ type: 'text', text: prompt }];
+    questionImagesBase64.forEach((base64Image) => {
+      userContent.push({
+        type: 'image_url',
+        image_url: {
+          url: base64Image
+        }
+      });
+    });
+
     const requestPayload = {
       model: 'gpt-5.4',
       messages: [
@@ -479,7 +538,7 @@ Major AP CSA units:
         },
         {
           role: 'user',
-          content: prompt
+          content: userContent
         }
       ],
       temperature: 0.3,
