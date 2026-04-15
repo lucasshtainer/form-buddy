@@ -534,7 +534,9 @@ Major AP CSA units:
 7. ArrayList
 8. 2D Array
 9. Inheritance
-10. Recursion`
+10. Recursion
+
+When you are unsure, reason through the options and choose the single best possible answer based on AP CSA concepts. Do not say you are unsure.`
         },
         {
           role: 'user',
