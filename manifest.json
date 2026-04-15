@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Form Buddy",
+  "version": "1.0.0",
+  "description": "Logs Google Form questions and answer options to console",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://docs.google.com/forms/*",
+    "https://api.openai.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "logos/Logo32x32.png",
+      "48": "logos/Logo64x64.png",
+      "128": "logos/Logo128x128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://docs.google.com/forms/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "logos/Logo32x32.png",
+    "48": "logos/Logo64x64.png",
+    "128": "logos/Logo128x128.png"
+  }
+}
+
